@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arsenal vs Man City · Tracker 2025/26</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: #0d0d0d;
+    font-family: Georgia, serif;
+    color: #f0f0f0;
+    padding: 24px 12px 48px;
+  }
+
+  /* HEADER */
+  .header { text-align: center; margin-bottom: 28px; }
+  .header .sub { font-size: 10px; letter-spacing: 6px; color: #555; text-transform: uppercase; margin-bottom: 10px; }
+  .header h1 { font-size: 26px; font-weight: 900; color: #fff; letter-spacing: -0.5px; }
+  .header .divider { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; }
+  .header .divider .bar { height: 2px; width: 60px; }
+  .header .divider .vs { font-size: 11px; color: #444; letter-spacing: 3px; }
+
+  /* SCOREBOARD */
+  .scoreboard {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    gap: 0;
+    max-width: 500px;
+    margin: 0 auto 28px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid #222;
+  }
+  .club-score {
+    flex: 1;
+    padding: 20px 16px;
+    text-align: center;
+  }
+  .club-score.arsenal { background: linear-gradient(135deg, #1a0000, #2a0000); }
+  .club-score.city { background: linear-gradient(135deg, #001a2a, #002a3a); }
+  .club-score .club-name { font-size: 10px; letter-spacing: 4px; text-transform: uppercase; margin-bottom: 6px; }
+  .club-score.arsenal .club-name { color: #cc0000; }
+  .club-score.city .club-name { color: #6ab0d4; }
+  .club-score .pts-big { font-size: 52px; font-weight: 900; line-height: 1; }
+  .club-score.arsenal .pts-big { color: #ff4444; }
+  .club-score.city .pts-big { color: #6ab0d4; }
+  .club-score .pts-label { font-size: 9px; color: #444; letter-spacing: 3px; text-transform: uppercase; margin-top: 4px; }
+  .club-score .wdl { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+  .club-score .wdl span { font-size: 11px; }
+  .gap-box {
+    background: #111;
+    padding: 20px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 70px;
+    border-left: 1px solid #222;
+    border-right: 1px solid #222;
+  }
+  .gap-box .gap-num { font-size: 32px; font-weight: 900; color: #fff; line-height: 1; }
+  .gap-box .gap-lbl { font-size: 9px; color: #444; letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+  .gap-box .gap-favor { font-size: 9px; margin-top: 6px; }
+
+  /* TABS */
+  .tabs { display: flex; justify-content: center; gap: 8px; margin-bottom: 20px; }
+  .tab {
+    padding: 7px 20px;
+    border-radius: 20px;
+    border: 1px solid #333;
+    background: transparent;
+    color: #555;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: Georgia, serif;
+    transition: all 0.15s;
+  }
+  .tab.active-ars { border-color: #cc0000; color: #ff4444; background: rgba(204,0,0,0.1); }
+  .tab.active-mci { border-color: #6ab0d4; color: #6ab0d4; background: rgba(106,176,212,0.1); }
+  .tab.active-both { border-color: #888; color: #fff; background: rgba(255,255,255,0.05); }
+
+  /* MATCH LIST */
+  .match-list { max-width: 700px; margin: 0 auto; display: flex; flex-direction: column; gap: 7px; }
+
+  /* WEEK HEADER */
+  .week-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0 2px;
+    margin-top: 6px;
+  }
+  .week-header .week-line { flex: 1; height: 1px; background: #1e1e1e; }
+  .week-header .week-label { font-size: 9px; color: #333; letter-spacing: 3px; text-transform: uppercase; }
+
+  /* MATCH ROW */
+  .match-row {
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    border: 1px solid #1e1e1e;
+    transition: border-left-color 0.2s, background 0.2s;
+    position: relative;
+  }
+  .match-row.played { opacity: 0.75; }
+  .match-row.arsenal-row { background: #130000; border-left: 4px solid #cc000044; }
+  .match-row.city-row { background: #001320; border-left: 4px solid #6ab0d444; }
+  .match-row.both-row.arsenal-row { background: #130000; }
+  .match-row.both-row.city-row { background: #001320; }
+
+  .match-row.result-W { border-left-color: #00e676 !important; }
+  .match-row.result-D { border-left-color: #ffd600 !important; }
+  .match-row.result-L { border-left-color: #ff1744 !important; }
+
+  .match-team-badge {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+  .badge-ars { background: rgba(204,0,0,0.2); color: #ff6666; }
+  .badge-mci { background: rgba(106,176,212,0.2); color: #6ab0d4; }
+
+  .match-date { min-width: 48px; }
+  .match-date .jornada { font-size: 9px; color: #333; letter-spacing: 2px; text-transform: uppercase; }
+  .match-date .fecha { font-size: 11px; color: #555; margin-top: 1px; }
+
+  .match-rival { flex: 1; }
+  .match-rival .name { font-size: 14px; font-weight: 700; color: #ddd; }
+  .match-rival .loc { font-size: 10px; color: #444; margin-top: 1px; }
+
+  .match-prediction {
+    font-size: 10px;
+    color: #444;
+    letter-spacing: 1px;
+    font-style: italic;
+    text-align: center;
+    min-width: 60px;
+  }
+  .pred-W { color: #00e67688 !important; }
+  .pred-D { color: #ffd60088 !important; }
+  .pred-L { color: #ff174488 !important; }
+
+  .match-btns { display: flex; gap: 4px; }
+  .btn {
+    padding: 4px 10px;
+    border-radius: 5px;
+    border: 1px solid #2a2a2a;
+    background: transparent;
+    color: #333;
+    font-size: 11px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    font-family: Georgia, serif;
+    transition: all 0.12s;
+  }
+  .btn:hover { color: #aaa; border-color: #555; }
+  .btn.active-W { border-color: #00e676; background: rgba(0,230,118,0.12); color: #00e676; font-weight: 800; }
+  .btn.active-D { border-color: #ffd600; background: rgba(255,214,0,0.12); color: #ffd600; font-weight: 800; }
+  .btn.active-L { border-color: #ff1744; background: rgba(255,23,68,0.12); color: #ff1744; font-weight: 800; }
+
+  .match-pts-accum { text-align: right; min-width: 65px; }
+  .match-pts-accum .lbl { font-size: 8px; color: #333; letter-spacing: 2px; text-transform: uppercase; }
+  .match-pts-accum .val { font-size: 22px; font-weight: 900; line-height: 1.1; }
+
+  .played-badge {
+    position: absolute;
+    top: 6px; right: 10px;
+    font-size: 8px;
+    color: #333;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* LEGEND */
+  .legend { text-align: center; margin-top: 28px; font-size: 9px; color: #2a2a2a; letter-spacing: 3px; text-transform: uppercase; }
+  .legend span { margin: 0 8px; }
+
+  /* NOTE */
+  .note { max-width: 700px; margin: 16px auto 0; background: #111; border: 1px solid #1e1e1e; border-radius: 8px; padding: 10px 16px; font-size: 11px; color: #444; text-align: center; line-height: 1.6; }
+
+  @media (max-width: 500px) {
+    .match-prediction { display: none; }
+    .club-score .pts-big { font-size: 38px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="sub">Premier League · Temporada 2025/26</div>
+  <h1>CARRERA POR EL TÍTULO</h1>
+  <div class="divider">
+    <div class="bar" style="background: linear-gradient(90deg, transparent, #cc0000)"></div>
+    <div class="vs">VS</div>
+    <div class="bar" style="background: linear-gradient(90deg, #6ab0d4, transparent)"></div>
+  </div>
+</div>
+
+<!-- SCOREBOARD -->
+<div class="scoreboard">
+  <div class="club-score arsenal">
+    <div class="club-name">Arsenal FC</div>
+    <div class="pts-big" id="ars-pts-display">67</div>
+    <div class="pts-label">puntos</div>
+    <div class="wdl">
+      <span style="color:#00e676" id="ars-w">W:0</span>
+      <span style="color:#ffd600" id="ars-d">D:0</span>
+      <span style="color:#ff1744" id="ars-l">L:0</span>
+    </div>
+  </div>
+  <div class="gap-box">
+    <div class="gap-num" id="gap-num">7</div>
+    <div class="gap-lbl">Diferencia</div>
+    <div class="gap-favor" id="gap-favor" style="color:#ff4444">▲ ARS</div>
+  </div>
+  <div class="club-score city">
+    <div class="club-name">Man City</div>
+    <div class="pts-big" id="mci-pts-display">60</div>
+    <div class="pts-label">puntos</div>
+    <div class="wdl">
+      <span style="color:#00e676" id="mci-w">W:0</span>
+      <span style="color:#ffd600" id="mci-d">D:0</span>
+      <span style="color:#ff1744" id="mci-l">L:0</span>
+    </div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active-ars" onclick="setView('ars')" id="tab-ars">🔴 Arsenal</button>
+  <button class="tab" onclick="setView('both')" id="tab-both">Ambos</button>
+  <button class="tab" onclick="setView('mci')" id="tab-mci">🔵 City</button>
+</div>
+
+<!-- MATCH LIST -->
+<div class="match-list" id="match-list"></div>
+
+<div class="note">
+  💡 Los resultados marcados son <strong style="color:#aaa">predicciones</strong>. Cuando se juegue el partido, actualiza el resultado con los botones <strong style="color:#aaa">V / E / D</strong>.
+  <br>Los partidos ya jugados están marcados como <strong style="color:#aaa">JUGADO</strong>.
+</div>
+
+<div class="legend">
+  <span>V = Victoria</span>
+  <span>E = Empate</span>
+  <span>D = Derrota</span>
+  <span style="color:#00e676">■</span> Victoria
+  <span style="color:#ffd600">■</span> Empate
+  <span style="color:#ff1744">■</span> Derrota
+</div>
+
+<script>
+const ARS_BASE = 67;
+const MCI_BASE = 60;
+
+// Jornadas con partidos de ambos equipos
+// result: predicción del modelo. played: true = ya jugado (resultado real)
+// Para Arsenal
+const arsenalMatches = [
+  { id:"a1", jornada:29, date:"14 Mar", rival:"Everton",       home:true,  result:"W", played:false, pred:"W" },
+  { id:"a2", jornada:31, date:"11 Abr", rival:"Bournemouth",   home:true,  result:"W", played:false, pred:"W" },
+  { id:"a3", jornada:32, date:"19 Abr", rival:"Man City",      home:false, result:"L", played:false, pred:"L", derby:true },
+  { id:"a4", jornada:33, date:"25 Abr", rival:"Newcastle",     home:true,  result:"D", played:false, pred:"D" },
+  { id:"a5", jornada:34, date:"2 May",  rival:"Fulham",        home:true,  result:"W", played:false, pred:"W" },
+  { id:"a6", jornada:35, date:"9 May",  rival:"West Ham",      home:false, result:"W", played:false, pred:"W" },
+  { id:"a7", jornada:36, date:"17 May", rival:"Burnley",       home:true,  result:"W", played:false, pred:"W" },
+  { id:"a8", jornada:37, date:"24 May", rival:"Crystal Palace",home:false, result:"D", played:false, pred:"D" },
+];
+
+const cityMatches = [
+  { id:"m1", jornada:29, date:"14 Mar", rival:"West Ham",    home:false, result:"W", played:false, pred:"W" },
+  { id:"m2", jornada:31, date:"12 Abr", rival:"Chelsea",     home:false, result:"D", played:false, pred:"D" },
+  { id:"m3", jornada:32, date:"19 Abr", rival:"Arsenal",     home:true,  result:"W", played:false, pred:"W", derby:true },
+  { id:"m4", jornada:33, date:"26 Abr", rival:"Burnley",     home:false, result:"W", played:false, pred:"W" },
+  { id:"m5", jornada:34, date:"2 May",  rival:"Everton",     home:false, result:"W", played:false, pred:"W" },
+  { id:"m6", jornada:35, date:"9 May",  rival:"Brentford",   home:true,  result:"W", played:false, pred:"W" },
+  { id:"m7", jornada:36, date:"17 May", rival:"Bournemouth", home:false, result:"W", played:false, pred:"W" },
+  { id:"m8", jornada:37, date:"24 May", rival:"Aston Villa", home:true,  result:"D", played:false, pred:"D" },
+];
+
+const cfg = {
+  W: { pts:3, color:"#00e676", bg:"rgba(0,230,118,0.12)", border:"#00e676", label:"Victoria" },
+  D: { pts:1, color:"#ffd600", bg:"rgba(255,214,0,0.12)", border:"#ffd600", label:"Empate" },
+  L: { pts:0, color:"#ff1744", bg:"rgba(255,23,68,0.12)", border:"#ff1744", label:"Derrota" },
+};
+
+let currentView = "ars";
+
+function setView(v) {
+  currentView = v;
+  document.getElementById("tab-ars").className = "tab" + (v==="ars" ? " active-ars" : "");
+  document.getElementById("tab-mci").className = "tab" + (v==="mci" ? " active-mci" : "");
+  document.getElementById("tab-both").className = "tab" + (v==="both" ? " active-both" : "");
+  render();
+}
+
+function setResult(id, result, team) {
+  const arr = team === "ars" ? arsenalMatches : cityMatches;
+  const m = arr.find(x => x.id === id);
+  if (m) { m.result = result; m.played = true; }
+  render();
+}
+
+function calcPts(matches, base) {
+  return base + matches.reduce((s, m) => s + cfg[m.result].pts, 0);
+}
+
+function render() {
+  // Update scoreboard
+  const arsPts = calcPts(arsenalMatches, ARS_BASE);
+  const mciPts = calcPts(cityMatches, MCI_BASE);
+  const gap = arsPts - mciPts;
+
+  document.getElementById("ars-pts-display").textContent = arsPts;
+  document.getElementById("mci-pts-display").textContent = mciPts;
+  document.getElementById("gap-num").textContent = Math.abs(gap);
+
+  const arsW = arsenalMatches.filter(m=>m.result==="W").length;
+  const arsD = arsenalMatches.filter(m=>m.result==="D").length;
+  const arsL = arsenalMatches.filter(m=>m.result==="L").length;
+  const mciW = cityMatches.filter(m=>m.result==="W").length;
+  const mciD = cityMatches.filter(m=>m.result==="D").length;
+  const mciL = cityMatches.filter(m=>m.result==="L").length;
+
+  document.getElementById("ars-w").textContent = "V:" + arsW;
+  document.getElementById("ars-d").textContent = "E:" + arsD;
+  document.getElementById("ars-l").textContent = "D:" + arsL;
+  document.getElementById("mci-w").textContent = "V:" + mciW;
+  document.getElementById("mci-d").textContent = "E:" + mciD;
+  document.getElementById("mci-l").textContent = "D:" + mciL;
+
+  const gapEl = document.getElementById("gap-num");
+  const favorEl = document.getElementById("gap-favor");
+  if (gap > 0) {
+    gapEl.style.color = "#ff4444";
+    favorEl.textContent = "▲ ARS";
+    favorEl.style.color = "#ff4444";
+  } else if (gap < 0) {
+    gapEl.style.color = "#6ab0d4";
+    favorEl.textContent = "▲ MCI";
+    favorEl.style.color = "#6ab0d4";
+  } else {
+    gapEl.style.color = "#fff";
+    favorEl.textContent = "EMPATE";
+    favorEl.style.color = "#888";
+  }
+
+  // Build match rows
+  const container = document.getElementById("match-list");
+  container.innerHTML = "";
+
+  // Combine jornadas
+  const jornadas = [...new Set([
+    ...arsenalMatches.map(m=>m.jornada),
+    ...cityMatches.map(m=>m.jornada)
+  ])].sort((a,b)=>a-b);
+
+  let arsRunning = ARS_BASE;
+  let mciRunning = MCI_BASE;
+
+  jornadas.forEach(j => {
+    const arsMatch = arsenalMatches.find(m => m.jornada === j);
+    const mciMatch = cityMatches.find(m => m.jornada === j);
+
+    // Week header
+    const wh = document.createElement("div");
+    wh.className = "week-header";
+    const dateLabel = arsMatch ? arsMatch.date : mciMatch ? mciMatch.date : "";
+    wh.innerHTML = `
+      <div class="week-line"></div>
+      <div class="week-label">Jornada ${j} · ${dateLabel}</div>
+      <div class="week-line"></div>
+    `;
+    container.appendChild(wh);
+
+    // Arsenal row
+    if (arsMatch && (currentView === "ars" || currentView === "both")) {
+      arsRunning += cfg[arsMatch.result].pts;
+      container.appendChild(buildRow(arsMatch, "ars", arsRunning));
+    } else if (!arsMatch && currentView === "ars") {
+      // no match this jornada, skip
+    } else if (arsMatch && currentView === "mci") {
+      arsRunning += cfg[arsMatch.result].pts;
+    } else if (!arsMatch) {
+      // nothing
+    }
+
+    // City row
+    if (mciMatch && (currentView === "mci" || currentView === "both")) {
+      mciRunning += cfg[mciMatch.result].pts;
+      container.appendChild(buildRow(mciMatch, "mci", mciRunning));
+    } else if (!mciMatch && currentView === "mci") {
+      // no match
+    } else if (mciMatch && currentView === "ars") {
+      mciRunning += cfg[mciMatch.result].pts;
+    } else if (!mciMatch) {
+      // nothing
+    }
+  });
+}
+
+function buildRow(m, team, running) {
+  const c = cfg[m.result];
+  const isArs = team === "ars";
+
+  const row = document.createElement("div");
+  row.className = `match-row ${isArs ? "arsenal-row" : "city-row"} result-${m.result} ${m.played ? "played" : ""}`;
+
+  const predClass = `pred-${m.pred}`;
+  const predLabel = m.pred === "W" ? "Victoria" : m.pred === "D" ? "Empate" : "Derrota";
+
+  row.innerHTML = `
+    ${m.played ? '<div class="played-badge">✓ Jugado</div>' : ""}
+    <div>
+      <span class="match-team-badge ${isArs ? "badge-ars" : "badge-mci"}">${isArs ? "ARS" : "MCI"}</span>
+    </div>
+    <div class="match-rival">
+      <div class="name">${m.home ? "🏟" : "✈️"} ${m.rival}${m.derby ? " 🔥" : ""}</div>
+      <div class="loc">${m.home ? "Casa" : "Visitante"}</div>
+    </div>
+    <div class="match-prediction ${predClass}">
+      ${m.played ? "" : `Pred: ${predLabel}`}
+    </div>
+    <div class="match-btns">
+      ${["W","D","L"].map(r => {
+        const rc = cfg[r];
+        const active = m.result === r;
+        const lbl = r==="W"?"V":r==="D"?"E":"D";
+        return `<button class="btn ${active ? "active-"+r : ""}" onclick="setResult('${m.id}','${r}','${team}')">${lbl}</button>`;
+      }).join("")}
+    </div>
+    <div class="match-pts-accum">
+      <div class="lbl">Total</div>
+      <div class="val" style="color:${c.color}">${running}</div>
+    </div>
+  `;
+  return row;
+}
+
+render();
+</script>
+</body>
+</html>
